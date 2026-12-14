@@ -8,6 +8,15 @@ import pandas as pd
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _isolated_returns_cache(tmp_path, monkeypatch):
+    """El caché de retornos va a un tmp por test: sin esto los tests escribían series
+    sintéticas en ~/.cache/ff5_portfolio y se contaminaban entre sí."""
+    import ff5_portfolio.data_loader as data_loader
+
+    monkeypatch.setattr(data_loader, "RETURNS_CACHE_DIR", tmp_path / "returns_monthly")
+
+
 @pytest.fixture(scope="session")
 def random_seed():
     """Fixture para establecer semilla aleatoria global."""
